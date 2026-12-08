@@ -26,24 +26,28 @@ class $modify(MyEditorUI, EditorUI) {
             return false;
         }
 
-        const char* frameName = "geometrize2gd.png"_spr;
-        if (!CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName(frameName)) {
-            frameName = "GJ_plusBtn_001.png";
+        CCNode* btnSprite = CCSprite::createWithSpriteFrameName("geometrize2gd.png"_spr);
+        if (!btnSprite) {
+            btnSprite = CCSprite::create("geometrize2gd.png"_spr);
+        }
+        if (!btnSprite) {
+            btnSprite = ButtonSprite::create("G2GD", "goldFont.fnt", "GJ_button_01.png", 0.8f);
+        } else {
+            limitNodeSize(btnSprite, {34.f, 34.f}, 1.f, 0.1f);
         }
 
-        auto* btn = this->getSpriteButton(
-            frameName,
-            menu_selector(MyEditorUI::onImgToGD),
-            nullptr,
-            0.9f
+        auto* btn = CCMenuItemSpriteExtra::create(
+            btnSprite,
+            this,
+            menu_selector(MyEditorUI::onImgToGD)
         );
+        btn->setID("geometrize2gd-btn"_spr);
 
-        if (btn && this->m_editButtonBar && this->m_editButtonBar->m_buttonArray) {
-            this->m_editButtonBar->m_buttonArray->addObject(btn);
-            auto rows = GameManager::sharedState()->getIntGameVariable("0049");
-            auto columns = GameManager::sharedState()->getIntGameVariable("0050");
-            this->m_editButtonBar->reloadItems(rows, columns);
-        }
+        auto* menu = CCMenu::create();
+        menu->setID("geometrize2gd-menu"_spr);
+        menu->setPosition({74.f, 155.f});
+        menu->addChild(btn);
+        this->addChild(menu, 10);
 
         return true;
     }
