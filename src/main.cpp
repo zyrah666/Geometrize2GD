@@ -6,9 +6,12 @@ using namespace geode::prelude;
 
 class $modify(MyEditorUI, EditorUI) {
     void onImgToGD(CCObject*) {
-        if (this->getSelectedObjects()->count() == 1) {
-            auto importPopup = ImportPopup::create(this->getSelectedObjects());
-            importPopup->show();
+        auto selected = this->getSelectedObjects();
+        if (selected && selected->count() == 1) {
+            auto importPopup = ImportPopup::create(selected);
+            if (importPopup) {
+                importPopup->show();
+            }
         } else {
             FLAlertLayer::create(
                 "Info",
@@ -18,19 +21,30 @@ class $modify(MyEditorUI, EditorUI) {
         }
     }
 
-    void createMoveMenu() {
-        EditorUI::createMoveMenu();
+    bool init(LevelEditorLayer* editorLayer) {
+        if (!EditorUI::init(editorLayer)) {
+            return false;
+        }
+
+        const char* frameName = "geometrize2gd.png"_spr;
+        if (!CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName(frameName)) {
+            frameName = "GJ_plusBtn_001.png";
+        }
 
         auto* btn = this->getSpriteButton(
-            "geometrize2gd.png"_spr,
+            frameName,
             menu_selector(MyEditorUI::onImgToGD),
             nullptr,
             0.9f
         );
-        m_editButtonBar->m_buttonArray->addObject(btn);
 
-        auto rows = GameManager::sharedState()->getIntGameVariable("0049");
-        auto columns = GameManager::sharedState()->getIntGameVariable("0050");
-        m_editButtonBar->reloadItems(rows, columns);
+        if (btn && this->m_editButtonBar && this->m_editButtonBar->m_buttonArray) {
+            this->m_editButtonBar->m_buttonArray->addObject(btn);
+            auto rows = GameManager::sharedState()->getIntGameVariable("0049");
+            auto columns = GameManager::sharedState()->getIntGameVariable("0050");
+            this->m_editButtonBar->reloadItems(rows, columns);
+        }
+
+        return true;
     }
 };
